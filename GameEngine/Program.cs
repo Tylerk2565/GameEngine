@@ -1,4 +1,4 @@
 ﻿using GameEngine.Core;
 
-using EngineWindow window = new EngineWindow(1920, 1080, "My Game");
+using EngineWindow window = new EngineWindow(1280, 720, "My Game");
 window.Run();

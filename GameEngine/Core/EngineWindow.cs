@@ -3,6 +3,8 @@ using OpenTK.Windowing.Common;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OpenTK.Graphics.OpenGL4;
 using GameEngine.Rendering;
+using OpenTK.Mathematics;
+using GameEngine.Scene;
 
 namespace GameEngine.Core
 {
@@ -12,34 +14,68 @@ namespace GameEngine.Core
         Title = title
     })
     {
-        private readonly float[] _vertices =
+        private const float RotationSpeed = 90f;
+        private static readonly Vector3 RotationAxis = Vector3.Normalize(new Vector3(1f, 1f, 0f));
+        private float _rotationRadians;
+
+        private readonly Vertex[] _vertices =
         {
-            -0.5f, -0.5f, 0.0f,
-             0.5f, -0.5f, 0.0f,
-             0.5f,  0.5f, 0.0f,
-            -0.5f,  0.5f, 0.0f
+            new(new Vector3(-0.5f, -0.5f, 0.5f), new Vector3(1f, 0f, 0f)),
+            new(new Vector3(0.5f, -0.5f, 0.5f), new Vector3(0f, 1f, 0f)),
+            new(new Vector3(0.5f,  0.5f, 0.5f), new Vector3(0f, 0f, 1f)),
+            new(new Vector3(-0.5f,  0.5f, 0.5f), new Vector3(1f, 0f, 1f)),
+
+            new (new Vector3(-0.5f, -0.5f, -0.5f), new Vector3(1f, 0f, 0f)),
+            new(new Vector3(0.5f, -0.5f, -0.5f), new Vector3(0f, 1f, 0f)),
+            new(new Vector3(0.5f,  0.5f, -0.5f), new Vector3(0f, 0f, 1f)),
+            new(new Vector3(-0.5f,  0.5f, -0.5f), new Vector3(1f, 0f, 1f)),
         };
 
         private readonly uint[] _indices =
         {
+            // Front (+Z)
             0, 1, 2,
-            0, 2, 3
+            0, 2, 3,
+
+            // Back (-Z)
+            4, 7, 6,
+            4, 6, 5,
+
+            // Left (-X)
+            4, 0, 3,
+            4, 3, 7,
+
+            // Right (+X)
+            1, 5, 6,
+            1, 6, 2,
+
+            // Top (+Y)
+            3, 2, 6,
+            3, 6, 7,
+
+            // Bottom (-Y)
+            4, 5, 1,
+            4, 1, 0
         };
 
         private ShaderProgram? _shaderProgram;
         private Mesh? _mesh;
-     
+        private readonly Transform _transform = new Transform();
+        private readonly Camera _camera = new Camera();
+
         protected override void OnLoad()
         {
             base.OnLoad();
 
+            GL.ClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+            GL.Enable(EnableCap.DepthTest);
+
+            _camera.Transform.Position = new Vector3(0f, 0f, 5f);
+
             string vertexSource = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", "Shaders", "Shader.vert"));
             string fragmentSource = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", "Shaders", "Shader.frag"));
 
-            GL.ClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-
             _mesh = new Mesh(_vertices, _indices);
-
             _shaderProgram = new ShaderProgram(vertexSource, fragmentSource);
 
             Console.WriteLine("Engine Initialized");
@@ -51,6 +87,9 @@ namespace GameEngine.Core
 
             float deltaTime = (float)e.Time;
 
+            _rotationRadians += MathHelper.DegreesToRadians(RotationSpeed) * deltaTime;
+            _transform.Rotation = Quaternion.FromAxisAngle(RotationAxis, _rotationRadians);
+
             if (KeyboardState.IsKeyDown(Keys.Escape))
             {
                 Close();
@@ -61,19 +100,26 @@ namespace GameEngine.Core
         {
             base.OnRenderFrame(e);
 
-            GL.Clear(ClearBufferMask.ColorBufferBit);
+            if (FramebufferSize.X == 0 || FramebufferSize.Y == 0) return;
 
             if (_shaderProgram is null)
-            {
                 throw new InvalidOperationException("Shader program is not initialized");
-            }
-
+           
             if (_mesh is null)
-            {
                 throw new InvalidOperationException("Mesh is not initialized");
-            }
+            
+            GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+
+            float aspectRatio = FramebufferSize.X / (float)FramebufferSize.Y;
+
+            Matrix4 modelMatrix = _transform.GetModelMatrix();
+            Matrix4 viewMatrix = _camera.GetViewMatrix();
+            Matrix4 projectionMatrix = _camera.GetProjectionMatrix(aspectRatio);
 
             _shaderProgram.Use();
+            _shaderProgram.SetMatrix4("uModel", modelMatrix);
+            _shaderProgram.SetMatrix4("uView", viewMatrix);
+            _shaderProgram.SetMatrix4("uProjection", projectionMatrix);
             _mesh.Draw();
 
             SwapBuffers();

@@ -1,4 +1,5 @@
 ﻿using OpenTK.Graphics.OpenGL4;
+using OpenTK.Mathematics;
 
 namespace GameEngine.Rendering
 {
@@ -26,7 +27,6 @@ namespace GameEngine.Rendering
                 if (vertexShaderHandle != 0) 
                     GL.DeleteShader(vertexShaderHandle); 
                 
-
                 if (fragmentShaderHandle != 0) 
                     GL.DeleteShader(fragmentShaderHandle);
             }  
@@ -35,10 +35,8 @@ namespace GameEngine.Rendering
         public void Use()
         {
             if (_handle == 0)
-            {
                 throw new ObjectDisposedException(nameof(ShaderProgram));
-            }
-
+            
             GL.UseProgram(_handle);
         }
 
@@ -48,6 +46,19 @@ namespace GameEngine.Rendering
 
             GL.DeleteProgram(_handle);
             _handle = 0;
+        }
+
+        public void SetMatrix4(string name, Matrix4 matrix)
+        {
+            if (_handle == 0)
+                throw new ObjectDisposedException(nameof(ShaderProgram));           
+                
+            int location = GL.GetUniformLocation(_handle, name);
+
+            if (location == -1)
+                throw new ArgumentException($"Uniform '{name}' was not found.", nameof(name));
+          
+            GL.UniformMatrix4(location, true, ref matrix);
         }
 
         private static int CompileShader(ShaderType type, string source)
