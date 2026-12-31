@@ -1,5 +1,6 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
+using System.Runtime.InteropServices.Marshalling;
 
 namespace GameEngine.Rendering
 {
@@ -59,6 +60,19 @@ namespace GameEngine.Rendering
                 throw new ArgumentException($"Uniform '{name}' was not found.", nameof(name));
           
             GL.UniformMatrix4(location, true, ref matrix);
+        }
+
+        public void SetInt(string name, int value)
+        {
+            if (_handle == 0)
+                throw new ObjectDisposedException(nameof(ShaderProgram));
+
+            int location = GL.GetUniformLocation(_handle, name);
+
+            if (location == -1)
+                throw new ArgumentException($"Uniform '{name}' was not found.", nameof(name));
+
+            GL.Uniform1(location, value);
         }
 
         private static int CompileShader(ShaderType type, string source)

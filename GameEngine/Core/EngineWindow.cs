@@ -20,15 +20,15 @@ namespace GameEngine.Core
 
         private readonly Vertex[] _vertices =
         {
-            new(new Vector3(-0.5f, -0.5f, 0.5f), new Vector3(1f, 0f, 0f)),
-            new(new Vector3(0.5f, -0.5f, 0.5f), new Vector3(0f, 1f, 0f)),
-            new(new Vector3(0.5f,  0.5f, 0.5f), new Vector3(0f, 0f, 1f)),
-            new(new Vector3(-0.5f,  0.5f, 0.5f), new Vector3(1f, 0f, 1f)),
+            new(new Vector3(-0.5f, -0.5f, 0.5f), new Vector3(1f, 0f, 0f), new Vector2(0f, 0f)),
+            new(new Vector3( 0.5f, -0.5f, 0.5f), new Vector3(0f, 1f, 0f), new Vector2(1f, 0f)),
+            new(new Vector3( 0.5f,  0.5f, 0.5f), new Vector3(0f, 0f, 1f), new Vector2(1f, 1f)),
+            new(new Vector3(-0.5f,  0.5f, 0.5f), new Vector3(1f, 0f, 1f), new Vector2(0f, 1f)),
 
-            new (new Vector3(-0.5f, -0.5f, -0.5f), new Vector3(1f, 0f, 0f)),
-            new(new Vector3(0.5f, -0.5f, -0.5f), new Vector3(0f, 1f, 0f)),
-            new(new Vector3(0.5f,  0.5f, -0.5f), new Vector3(0f, 0f, 1f)),
-            new(new Vector3(-0.5f,  0.5f, -0.5f), new Vector3(1f, 0f, 1f)),
+            new(new Vector3(-0.5f, -0.5f, -0.5f), new Vector3(1f, 0f, 0f), new Vector2(0f, 0f)),
+            new(new Vector3( 0.5f, -0.5f, -0.5f), new Vector3(0f, 1f, 0f), new Vector2(1f, 0f)),
+            new(new Vector3( 0.5f,  0.5f, -0.5f), new Vector3(0f, 0f, 1f), new Vector2(1f, 1f)),
+            new(new Vector3(-0.5f,  0.5f, -0.5f), new Vector3(1f, 0f, 1f), new Vector2(0f, 1f)),
         };
 
         private readonly uint[] _indices =
@@ -62,6 +62,7 @@ namespace GameEngine.Core
         private Mesh? _mesh;
         private readonly Transform _transform = new Transform();
         private readonly Camera _camera = new Camera();
+        private Texture2D? _texture;
 
         protected override void OnLoad()
         {
@@ -75,9 +76,9 @@ namespace GameEngine.Core
             string vertexSource = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", "Shaders", "Shader.vert"));
             string fragmentSource = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Assets", "Shaders", "Shader.frag"));
 
-            _mesh = new Mesh(_vertices, _indices);
+            _mesh = MeshFactory.CreateCube();
             _shaderProgram = new ShaderProgram(vertexSource, fragmentSource);
-
+            _texture = new Texture2D(Path.Combine(AppContext.BaseDirectory, "Assets", "Textures", "Texture.png"));
             Console.WriteLine("Engine Initialized");
         }
 
@@ -107,7 +108,10 @@ namespace GameEngine.Core
            
             if (_mesh is null)
                 throw new InvalidOperationException("Mesh is not initialized");
-            
+
+            if (_texture is null)
+                throw new InvalidOperationException("Texture is not initialized");
+
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
             float aspectRatio = FramebufferSize.X / (float)FramebufferSize.Y;
@@ -120,6 +124,8 @@ namespace GameEngine.Core
             _shaderProgram.SetMatrix4("uModel", modelMatrix);
             _shaderProgram.SetMatrix4("uView", viewMatrix);
             _shaderProgram.SetMatrix4("uProjection", projectionMatrix);
+            _texture.Bind(TextureUnit.Texture0);
+            _shaderProgram.SetInt("uTexture", 0);
             _mesh.Draw();
 
             SwapBuffers();
@@ -131,6 +137,7 @@ namespace GameEngine.Core
 
             _mesh?.Dispose();
             _shaderProgram?.Dispose();
+            _texture?.Dispose();
 
             Console.WriteLine("Engine Unloaded");
         }
