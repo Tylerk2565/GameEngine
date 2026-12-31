@@ -4,4 +4,6 @@ I'll be updating this README as the project progresses, but for now, this is jus
 
 ## Current State
 
+As of 12/13/2026 The engine now has materials, textures, lighting, transformations, rotations, introduction of components, game objects, and cameras.
+
 <img width="1278" height="724" alt="image" src="https://github.com/user-attachments/assets/800c30c4-24a6-4cfd-84d3-d1dbdc51f0b2" />
