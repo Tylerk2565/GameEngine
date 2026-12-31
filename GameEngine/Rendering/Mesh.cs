@@ -41,6 +41,7 @@ namespace GameEngine.Rendering
             int stride = Marshal.SizeOf<Vertex>();
             int colorOffset = Marshal.OffsetOf<Vertex>(nameof(Vertex.Color)).ToInt32();
             int textureCoordOffset = Marshal.OffsetOf<Vertex>(nameof(Vertex.TextureCoord)).ToInt32();
+            int normalOffset = Marshal.OffsetOf<Vertex>(nameof(Vertex.Normal)).ToInt32();
 
             _vertexArrayHandle = GL.GenVertexArray();
             GL.BindVertexArray(_vertexArrayHandle);
@@ -56,10 +57,14 @@ namespace GameEngine.Rendering
             // Color Attribute
             GL.VertexAttribPointer(1, 3, VertexAttribPointerType.Float, false, stride, colorOffset);
             GL.EnableVertexAttribArray(1);
-            
+
             // Texture Coordinate Attribute
             GL.VertexAttribPointer(2, 2, VertexAttribPointerType.Float, false, stride, textureCoordOffset);
             GL.EnableVertexAttribArray(2);
+
+            // Normal Attribute
+            GL.VertexAttribPointer(3, 3, VertexAttribPointerType.Float, false, stride, normalOffset);
+            GL.EnableVertexAttribArray(3);
 
             _elementBufferHandle = GL.GenBuffer();
             GL.BindBuffer(BufferTarget.ElementArrayBuffer, _elementBufferHandle);

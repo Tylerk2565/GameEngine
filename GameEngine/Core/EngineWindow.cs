@@ -15,48 +15,10 @@ namespace GameEngine.Core
     })
     {
         private const float RotationSpeed = 90f;
+        private static readonly Vector3 LightDirection = new Vector3(-0.5f, -1f, -0.3f);
+
         private static readonly Vector3 RotationAxis = Vector3.Normalize(new Vector3(1f, 1f, 0f));
         private float _rotationRadians;
-
-        private readonly Vertex[] _vertices =
-        {
-            new(new Vector3(-0.5f, -0.5f, 0.5f), new Vector3(1f, 0f, 0f), new Vector2(0f, 0f)),
-            new(new Vector3( 0.5f, -0.5f, 0.5f), new Vector3(0f, 1f, 0f), new Vector2(1f, 0f)),
-            new(new Vector3( 0.5f,  0.5f, 0.5f), new Vector3(0f, 0f, 1f), new Vector2(1f, 1f)),
-            new(new Vector3(-0.5f,  0.5f, 0.5f), new Vector3(1f, 0f, 1f), new Vector2(0f, 1f)),
-
-            new(new Vector3(-0.5f, -0.5f, -0.5f), new Vector3(1f, 0f, 0f), new Vector2(0f, 0f)),
-            new(new Vector3( 0.5f, -0.5f, -0.5f), new Vector3(0f, 1f, 0f), new Vector2(1f, 0f)),
-            new(new Vector3( 0.5f,  0.5f, -0.5f), new Vector3(0f, 0f, 1f), new Vector2(1f, 1f)),
-            new(new Vector3(-0.5f,  0.5f, -0.5f), new Vector3(1f, 0f, 1f), new Vector2(0f, 1f)),
-        };
-
-        private readonly uint[] _indices =
-        {
-            // Front (+Z)
-            0, 1, 2,
-            0, 2, 3,
-
-            // Back (-Z)
-            4, 7, 6,
-            4, 6, 5,
-
-            // Left (-X)
-            4, 0, 3,
-            4, 3, 7,
-
-            // Right (+X)
-            1, 5, 6,
-            1, 6, 2,
-
-            // Top (+Y)
-            3, 2, 6,
-            3, 6, 7,
-
-            // Bottom (-Y)
-            4, 5, 1,
-            4, 1, 0
-        };
 
         private ShaderProgram? _shaderProgram;
         private Mesh? _mesh;
@@ -126,6 +88,7 @@ namespace GameEngine.Core
             _shaderProgram.SetMatrix4("uProjection", projectionMatrix);
             _texture.Bind(TextureUnit.Texture0);
             _shaderProgram.SetInt("uTexture", 0);
+            _shaderProgram.SetVector3("uLightDirection", LightDirection);
             _mesh.Draw();
 
             SwapBuffers();

@@ -75,6 +75,19 @@ namespace GameEngine.Rendering
             GL.Uniform1(location, value);
         }
 
+        public void SetVector3(string name, Vector3 value)
+        {
+            if (_handle == 0)
+                throw new ObjectDisposedException(nameof(ShaderProgram));
+
+            int location = GL.GetUniformLocation(_handle, name);
+
+            if (location == -1)
+                throw new ArgumentException($"Uniform '{name}' was not found.", nameof(name));
+
+            GL.Uniform3(location, value.X, value.Y, value.Z);   
+        }
+
         private static int CompileShader(ShaderType type, string source)
         {
             int shaderHandle = GL.CreateShader(type);
