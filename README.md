@@ -2,6 +2,6 @@
 
 I'll be updating this README as the project progresses, but for now, this is just me messing around with building a game engine from scratch. My goal with this project is to learn and develop a deeper understanding of how game engines work. I'm primarily relying on documentation and using AI strictly as a learning and mentorship tool rather than having it provide code or solutions.
 
-## 12/30/2026 Progress
+## Current State
 
-<img width="1283" height="722" alt="GameEngineCube" src="https://github.com/user-attachments/assets/b2d67f60-fd04-4c39-9295-b98ed255ae27" />
+<img width="1278" height="724" alt="image" src="https://github.com/user-attachments/assets/800c30c4-24a6-4cfd-84d3-d1dbdc51f0b2" />
