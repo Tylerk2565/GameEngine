@@ -20,11 +20,14 @@ namespace GameEngine.Core
         private static readonly Vector3 RotationAxis = Vector3.Normalize(new Vector3(1f, 1f, 0f));
         private float _rotationRadians;
 
+        private readonly List<GameObject> _gameObjects = new List<GameObject>();
+        private readonly Camera _camera = new Camera();
+        private readonly Renderer _renderer = new Renderer();
+       
         private ShaderProgram? _shaderProgram;
         private Mesh? _mesh;
-        private readonly Transform _transform = new Transform();
-        private readonly Camera _camera = new Camera();
         private Texture2D? _texture;
+        private Material? _material;
 
         protected override void OnLoad()
         {
@@ -41,6 +44,17 @@ namespace GameEngine.Core
             _mesh = MeshFactory.CreateCube();
             _shaderProgram = new ShaderProgram(vertexSource, fragmentSource);
             _texture = new Texture2D(Path.Combine(AppContext.BaseDirectory, "Assets", "Textures", "Texture.png"));
+            _material = new Material(_shaderProgram, _texture);
+
+            GameObject cube1 = new GameObject("Cube A", new MeshRenderer(_mesh, _material));
+            GameObject cube2 = new GameObject("Cube B", new MeshRenderer(_mesh, _material));
+
+            cube1.Transform.Position = new Vector3(-1.2f, 0f, 0f);
+            cube2.Transform.Position = new Vector3(1.2f, 0f, 0f);
+
+            _gameObjects.Add(cube1);
+            _gameObjects.Add(cube2);
+
             Console.WriteLine("Engine Initialized");
         }
 
@@ -50,8 +64,12 @@ namespace GameEngine.Core
 
             float deltaTime = (float)e.Time;
 
+            foreach (GameObject obj in _gameObjects)
+            {
+                obj.Transform.Rotation = Quaternion.FromAxisAngle(RotationAxis, _rotationRadians);
+            }
+
             _rotationRadians += MathHelper.DegreesToRadians(RotationSpeed) * deltaTime;
-            _transform.Rotation = Quaternion.FromAxisAngle(RotationAxis, _rotationRadians);
 
             if (KeyboardState.IsKeyDown(Keys.Escape))
             {
@@ -74,22 +92,38 @@ namespace GameEngine.Core
             if (_texture is null)
                 throw new InvalidOperationException("Texture is not initialized");
 
+            if (_material is null)
+                throw new InvalidOperationException("Material is not initialized");
+
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
             float aspectRatio = FramebufferSize.X / (float)FramebufferSize.Y;
 
-            Matrix4 modelMatrix = _transform.GetModelMatrix();
             Matrix4 viewMatrix = _camera.GetViewMatrix();
             Matrix4 projectionMatrix = _camera.GetProjectionMatrix(aspectRatio);
 
-            _shaderProgram.Use();
-            _shaderProgram.SetMatrix4("uModel", modelMatrix);
-            _shaderProgram.SetMatrix4("uView", viewMatrix);
-            _shaderProgram.SetMatrix4("uProjection", projectionMatrix);
-            _texture.Bind(TextureUnit.Texture0);
-            _shaderProgram.SetInt("uTexture", 0);
-            _shaderProgram.SetVector3("uLightDirection", LightDirection);
-            _mesh.Draw();
+            foreach (GameObject obj in _gameObjects)
+            {
+                MeshRenderer? renderer = obj.Renderer;
+
+                if (renderer is null) continue;
+
+                Material material = renderer.Material;
+                Mesh mesh = renderer.Mesh;
+
+                Matrix4 modelMatrix = obj.Transform.GetModelMatrix();
+                
+                material.Bind();
+
+                ShaderProgram shader = material.Shader;
+
+                shader.SetMatrix4("uModel", modelMatrix);
+                shader.SetMatrix4("uView", viewMatrix);
+                shader.SetMatrix4("uProjection", projectionMatrix);
+                shader.SetVector3("uLightDirection", LightDirection);
+
+                mesh.Draw();
+            }
 
             SwapBuffers();
         }
