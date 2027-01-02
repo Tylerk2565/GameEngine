@@ -11,8 +11,10 @@ namespace GameEngine.Scene
 
         public void AddGameObject(GameObject gameObject)
         {
-            if (gameObject == null)
-                throw new ArgumentException("Game object cannot be null.", nameof(gameObject));
+            ArgumentNullException.ThrowIfNull(gameObject);
+
+            if (_gameObjects.Contains(gameObject))
+                throw new ArgumentException("Game object is already in the scene.", nameof(gameObject));
 
             _gameObjects.Add(gameObject);
         }

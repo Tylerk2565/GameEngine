@@ -5,6 +5,8 @@ using OpenTK.Graphics.OpenGL4;
 using GameEngine.Rendering;
 using OpenTK.Mathematics;
 using GameEngine.Scene;
+using GameEngine.Scene.Components;
+using GameEngine.Input;
 
 namespace GameEngine.Core
 {
@@ -16,6 +18,7 @@ namespace GameEngine.Core
     {
         private readonly Renderer _renderer = new Renderer();
         private readonly Scene.Scene _scene = new();
+        private readonly InputState _input = new();
        
         private ShaderProgram? _shaderProgram;
         private Mesh? _mesh;
@@ -40,11 +43,16 @@ namespace GameEngine.Core
             _texture = new Texture2D(Path.Combine(AppContext.BaseDirectory, "Assets", "Textures", "Texture.png"));
             _material = new Material(_shaderProgram, _texture);
 
-            GameObject cube1 = new GameObject("Cube A", new MeshRenderer(_mesh, _material));
-            GameObject cube2 = new GameObject("Cube B", new MeshRenderer(_mesh, _material));
+            GameObject cube1 = new GameObject("Cube A");
+            GameObject cube2 = new GameObject("Cube B");
 
             cube1.Transform.Position = new Vector3(-1.2f, 0f, 0f);
             cube2.Transform.Position = new Vector3(1.2f, 0f, 0f);
+
+            cube1.AddComponent(new MeshRenderer(_mesh, _material));
+            cube1.AddComponent(new Rotator(Vector3.UnitY, 90f));
+            cube2.AddComponent(new MeshRenderer(_mesh, _material));
+            cube2.AddComponent(new Rotator(Vector3.UnitX, 45f));
 
             _scene.AddGameObject(cube1);
             _scene.AddGameObject(cube2);
@@ -56,13 +64,16 @@ namespace GameEngine.Core
         {
             base.OnUpdateFrame(e);
 
+            _input.Update(KeyboardState);
+
             float deltaTime = (float)e.Time;
 
             _scene.Update(deltaTime);
 
-            if (KeyboardState.IsKeyDown(Keys.Escape))
+            if (_input.IsKeyDown(Keys.Escape))
             {
                 Close();
+                return;
             }
         }
 

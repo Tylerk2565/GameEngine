@@ -15,7 +15,7 @@ namespace GameEngine.Rendering
 
             foreach (GameObject obj in scene.GameObjects)
             {
-                MeshRenderer? renderer = obj.Renderer;
+                MeshRenderer? renderer = obj.GetComponent<MeshRenderer>();
 
                 if (renderer is null) continue;
 

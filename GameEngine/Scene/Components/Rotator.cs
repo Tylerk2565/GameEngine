@@ -10,7 +10,10 @@ namespace GameEngine.Scene.Components
 
         public Rotator (Vector3 axis, float speedDegrees) 
         { 
-            Axis = axis;
+            if (axis.LengthSquared == 0f)
+                throw new ArgumentException("Axis cannot be zero.", nameof(axis));
+
+            Axis = Vector3.Normalize(axis);
             SpeedDegrees = speedDegrees;
         }
 
